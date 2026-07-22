@@ -12,6 +12,9 @@ import SkillsSection from '@/components/sections/SkillsSection'
 import AchievementsSection from '@/components/sections/AchievementsSection'
 import ContactSection from '@/components/sections/ContactSection'
 import Footer from '@/components/layout/Footer'
+import Journal from "@/components/sections/Journal";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 export default function HomePage() {
   useEffect(() => {
@@ -42,6 +45,16 @@ export default function HomePage() {
         <ProjectsSection />
         <VideoSection limit={5} />
         <SkillsSection />
+        <Journal />
+        <div className="flex justify-center pb-8">
+          <Link
+            href="/journal"
+            className="inline-flex items-center gap-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-6 py-4 text-cyan-400 hover:bg-cyan-500/20 transition-all duration-300 text-[11px] font-mono tracking-[0.2em] uppercase"
+          >
+            View Full Journal
+            <ArrowRight size={16} />
+          </Link>
+        </div>
         <AchievementsSection />
         <ContactSection />
       </main>

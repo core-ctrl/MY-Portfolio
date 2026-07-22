@@ -3,17 +3,20 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { siteData } from '@/lib/data'
+import { useRouter } from 'next/navigation'
 
 const navLinks = [
-  { label: 'About',        href: '#about' },
-  { label: 'Projects',     href: '#projects' },
-  { label: 'Videos',       href: '#videos' },
-  { label: 'Skills',       href: '#skills' },
+  { label: 'About', href: '#about' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Videos', href: '#videos' },
+  { label: 'Skills', href: '#skills' },
   { label: 'Achievements', href: '#achievements' },
-  { label: 'Contact',      href: '#contact' },
+  { label: 'Contact', href: '#contact' },
+  { label: 'Journal', href: '/journal' },
 ]
 
 export default function Navbar() {
+  const router = useRouter()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('')
@@ -30,15 +33,21 @@ export default function Navbar() {
       { rootMargin: '-40% 0px -55% 0px' }
     )
     navLinks.forEach(({ href }) => {
-      const el = document.querySelector(href)
-      if (el) obs.observe(el)
+      if (href.startsWith('#')) {
+        const el = document.querySelector(href)
+        if (el) obs.observe(el)
+      }
     })
     return () => obs.disconnect()
   }, [])
 
   const goTo = (href: string) => {
     setMenuOpen(false)
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+    if (href.startsWith('/')) {
+      router.push(href)
+    } else {
+      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
   return (
@@ -49,9 +58,8 @@ export default function Navbar() {
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 1.8, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className={`max-w-screen-xl mx-auto flex items-center justify-between transition-all duration-500 ${
-          scrolled ? 'py-3 px-6 bg-[var(--black)]/90 backdrop-blur-sm border border-[var(--gold)]/10' : ''
-        } rounded-full`}>
+        <div className={`max-w-screen-xl mx-auto flex items-center justify-between transition-all duration-500 ${scrolled ? 'py-3 px-6 bg-[var(--black)]/90 backdrop-blur-sm border border-[var(--gold)]/10' : ''
+          } rounded-full`}>
 
           {/* Logo */}
           <button
@@ -64,14 +72,14 @@ export default function Navbar() {
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-8">
             {navLinks.map(({ label, href }) => {
-              const isActive = active === href.slice(1)
+              const isSectionLink = href.startsWith('#')
+              const isActive = isSectionLink && active === href.slice(1)
               return (
                 <button
                   key={href}
                   onClick={() => goTo(href)}
-                  className={`relative text-[11px] font-mono tracking-[0.2em] uppercase transition-colors duration-200 ${
-                    isActive ? 'text-[var(--gold)]' : 'text-[var(--cream-muted)] hover:text-[var(--cream)]'
-                  }`}
+                  className={`relative text-[11px] font-mono tracking-[0.2em] uppercase transition-colors duration-200 ${isActive ? 'text-[var(--gold)]' : 'text-[var(--cream-muted)] hover:text-[var(--cream)]'
+                    }`}
                 >
                   {label}
                   {isActive && (
