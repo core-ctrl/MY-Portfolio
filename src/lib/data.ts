@@ -176,7 +176,7 @@ export const siteData = {
     {
       id: 'orbit',
       title: 'Orbit',
-      subtitle: 'Full-Stack Enterprise Observability Platform',
+      subtitle: 'a dynamic digital ecosystem providing innovative products and premium technical services',
       status: 'Currently Building',
       description: 'A next-generation, self-hosted observability and incident management platform built with a stunning glassmorphism UI. It provides real-time error tracking, performance metrics, and bidirectional SDK control, allowing developers to manage their entire tech stack\'s health dynamically.',
       tech: ['Next.js 15', 'React 18', 'FastAPI', 'Python', 'PostgreSQL', 'Redis', 'Socket.IO', 'Tailwind CSS', 'Docker'],
@@ -186,6 +186,7 @@ export const siteData = {
       links: {
         live: 'https://orbit-8n3dre0ga-core-ctrls-projects.vercel.app/',
         github: 'https://github.com/core-ctrl/Orbit',
+        Org: 'https://github.com/TheOrbit-Org',
         demo: null,
       },
       highlights: [
@@ -198,8 +199,8 @@ export const siteData = {
       ],
     },
     {
-      id: 'moviefinder',
-      title: 'MovieFinder',
+      id: ' Rushes',
+      title: 'Rushes',
       subtitle: 'Full-Stack Movie & Series Discovery Platform',
       status: 'Completed',
       description:
@@ -223,8 +224,8 @@ export const siteData = {
       color: '#6a50ff',
       featured: true,
       links: {
-        live: 'https://movie-finder-for-you-123-k0ovoe5hh-core-ctrls-projects.vercel.app/',
-        github: 'https://github.com/core-ctrl/MovieFinderForYOU',
+        live: 'https://rushes.theorbit.in/',
+        github: 'https://github.com/core-ctrl/Rushes',
         demo: null,
       },
       highlights: [
