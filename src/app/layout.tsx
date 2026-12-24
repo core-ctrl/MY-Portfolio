@@ -1,25 +1,47 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from '@vercel/analytics/next'
 import SmoothScroll from '@/components/layout/SmoothScroll'
 import { ThemeProvider } from '@/components/layout/ThemeProvider'
 import PixelCat from '@/components/ui/PixelCat'
+import { PortfolioProvider } from '@/components/providers/PortfolioProvider'
+import { loadPortfolioFromDb } from '@/lib/portfolio-service'
 
-export const metadata: Metadata = {
-  title: 'Sai Harshitha — Developer · Video Editor · Powerlifter',
-  description:
-    'CS & IT student building real-world tech products, crafting cinematic video edits, and competing in powerlifting. Full-stack developer at KL University.',
-  keywords: ['Sai Harshitha', 'Portfolio', 'Full-Stack Developer', 'Video Editor', 'KL University', 'React'],
-  authors: [{ name: 'Parupalli Sai Harshitha' }],
-  openGraph: {
-    title: 'Sai Harshitha — Developer · Editor · Powerlifter',
-    description: 'Living at the intersection of code, creativity, and discipline.',
-    type: 'website',
-  },
-  robots: 'index, follow',
+export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile, configured } = await loadPortfolioFromDb()
+  const title = configured
+    ? `${profile.fullName} — ${profile.headline}`
+    : 'Portfolio Template — MongoDB-Backed'
+  const description = profile.bio
+
+  return {
+    title,
+    description,
+    keywords: [
+      profile.fullName,
+      'Software Engineer',
+      'AI/ML Engineer',
+      'Cybersecurity',
+      'AppSec',
+      'THE ORBIT',
+      'Next.js',
+      'TypeScript',
+    ].filter(Boolean),
+    authors: [{ name: profile.fullName }],
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+    },
+    robots: 'index, follow',
+  }
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const initialData = await loadPortfolioFromDb()
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -32,11 +54,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased overflow-x-hidden min-h-screen">
         <ThemeProvider>
-          <SmoothScroll>
-            {children}
-          </SmoothScroll>
-          <PixelCat />
-          <Analytics />
+          <PortfolioProvider initialData={initialData}>
+            <SmoothScroll>{children}</SmoothScroll>
+            <PixelCat />
+            <Analytics />
+          </PortfolioProvider>
         </ThemeProvider>
       </body>
     </html>

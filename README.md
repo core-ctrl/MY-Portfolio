@@ -1,46 +1,62 @@
-# Sai Harshitha — Portfolio
+# MongoDB-Backed Developer Portfolio Template
 
-A cinematic, highly interactive personal portfolio built for performance, aesthetics, and dynamic presence. This portfolio showcases my journey as a Full-Stack Developer, Video Editor, and Powerlifter.
+A dark, high-contrast Next.js 15 portfolio template designed for **Software Engineers, AI/ML Engineers, and Cybersecurity** practitioners. All profile data, flagship projects, skills, and protected media references are stored in **MongoDB** so the repository itself stays completely free of hardcoded personal information.
 
-## 🚀 Live Demo
-[View Live Site](https://www.parupallisaiharshitha.in/) 
+## Key Features
 
-## 🛠️ Tech Stack & Arsenal
+- **100% MongoDB-Driven Content:** Profile, projects, skills, achievements, and media URLs live in MongoDB (`profile`, `projects`, `protected_media` collections).
+- **Recruiter-Ready Project Showcase:**
+  - Filterable by **All / AI & Search / Full-Stack / Cloud & Security**
+  - Clear separation between an organization/ecosystem section and independent platforms
+  - Honest status badges (`Live` vs `In Development`), licenses, verified benchmarks, and direct Live/GitHub buttons
+- **Professional Inquiry Moderation:** Client-side and server-side content filtering in `/api/contact` blocks profanity, abusive language, and personal/romantic terms (including leetspeak and obfuscations), logging attempts in MongoDB `security_events` and storing valid inquiries in `contact_submissions`.
+- **Protected Portrait Media & Forensic Attribution:**
+  - Portraits are proxied through `/api/protected-image/[slot]` (raw image URLs never appear in client bundles)
+  - Rendered onto an HTML5 `<canvas>` with an HMAC-signed `HttpOnly; SameSite=Strict` session (`viewer_sessions`)
+  - Dual watermarking: pixel LSB steganographic encoding + subtle diagonal forensic code (`SH-XXXX-XXXX`)
+  - Deterrence against right-click, drag, print (`@media print`), tab blur, and screenshot/DevTools shortcuts, logged via `/api/security-event`
+  - Admin lookup endpoint `POST /api/admin/trace-watermark` (requires `x-admin-secret` header) to map a leaked session code back to IP, headers, user-agent, and logged events
 
-- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
-- **Library**: [React 18](https://react.dev/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Animations & Physics**: [Framer Motion](https://www.framer.com/motion/)
-- **Live Discord Presence**: [Lanyard API](https://github.com/Phineas/lanyard) (Real-time Spotify & VS Code coding status)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Deployment**: [Vercel](https://vercel.com/)
+## Quick Start
 
-## ✨ Key Features
+1. **Install dependencies:**
+   ```bash
+   npm install --legacy-peer-deps
+   ```
 
-- **Cinematic Typography & Layout**: Huge dynamic text sizes utilizing CSS clamp and responsive design principles to create a premium, editorial feel.
-- **Dynamic Meta Badges**: A top-left badge that continuously cycles through my current roles (Powerlifter, Developer, Creator) using React state and Framer Motion.
-- **Real-Time Activity (Lanyard)**: A digital pixel cat companion on the screen that syncs with my live Discord status. When I'm coding in VS Code or Cursor, or listening to Spotify, the cat detects it and reveals a beautiful animated activity card!
-- **Smooth Parallax Scrolling**: Complex scroll-linked animations and ambient mouse-tracking glow effects that respond to cursor movement.
-- **Responsive & Optimized**: Fully optimized for mobile and desktop viewing with dynamic image and video rendering.
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env.local` and fill in your values:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Required:
+   - `MONGODB_URI`
+   - `MONGODB_DB_NAME` (default: `portfolio`)
+   - `SESSION_SECRET` (random 64-char hex)
+   - `ADMIN_SECRET` (random 64-char hex)
 
-## 📦 Local Development
+3. **Seed MongoDB:**
+   ```bash
+   node scripts/seed-portfolio.mjs
+   ```
+   > **Atlas tip:** Make sure your current IP address (or deployment egress IP) is allowed under **MongoDB Atlas → Security → Network Access**, otherwise Atlas closes TLS with `SSL alert number 80`.
 
-1. Clone the repository:
+4. **Run locally:**
+   ```bash
+   npm run dev
+   ```
+
+## Tracing a Forensic Watermark (Admin Only)
+
 ```bash
-git clone https://github.com/core-ctrl/MY-Portfolio.git
+curl -X POST https://your-domain.com/api/admin/trace-watermark \
+  -H "Content-Type: application/json" \
+  -H "x-admin-secret: YOUR_ADMIN_SECRET" \
+  -d '{"sessionCode":"SH-XXXX-XXXX"}'
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+Returns the matching `viewer_sessions` record (IP, forwarded headers, user-agent, timestamps) along with `securityEvents` and `contactSubmissions`.
 
-3. Run the development server:
-```bash
-npm run dev
-```
+## License
 
-4. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-## 📝 License
-This project is open-source and available under the [MIT License](LICENSE).
+MIT

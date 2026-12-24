@@ -2,26 +2,56 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { siteData } from '@/lib/data'
-import { Mail, Phone, Github, Linkedin, Instagram, Send, ArrowUpRight } from 'lucide-react'
+import { usePortfolio } from '@/components/providers/PortfolioProvider'
+import { INQUIRY_CATEGORIES, moderateProfessionalMessage } from '@/lib/moderation'
+import { Github, Linkedin, Send, ArrowUpRight, Globe, Instagram, MessageSquare } from 'lucide-react'
 
 export default function ContactSection() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' })
-  const [status, setStatus] = useState<'idle'|'sending'|'sent'|'error'>('idle')
-  const [emailError, setEmailError] = useState('')
+  const { profile } = usePortfolio()
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    organization: '',
+    category: INQUIRY_CATEGORIES[0] as string,
+    message: '',
+  })
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
+  const [moderationWarning, setModerationWarning] = useState('')
+
+  const handleFieldChange = (field: keyof typeof form, value: string) => {
+    const next = { ...form, [field]: value }
+    setForm(next)
+    if (errorMsg) setErrorMsg('')
+
+    if (field === 'name' || field === 'organization' || field === 'message') {
+      const check = moderateProfessionalMessage(`${next.name} ${next.organization} ${next.message}`)
+      setModerationWarning(check.allowed ? '' : check.reason || 'Please keep messages professional.')
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setEmailError('')
-    
+    setErrorMsg('')
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(form.email)) {
-      setEmailError('Invalid email format')
+      setErrorMsg('Please enter a valid email address.')
       return
     }
 
-    if (form.email.toLowerCase() === siteData.contact.email.toLowerCase()) {
-      setEmailError("You can't use my own email to contact me!")
+    if (
+      profile.contact.email &&
+      form.email.toLowerCase() === profile.contact.email.toLowerCase()
+    ) {
+      setErrorMsg('Please use your own email address.')
+      return
+    }
+
+    const clientCheck = moderateProfessionalMessage(`${form.name} ${form.organization} ${form.message}`)
+    if (!clientCheck.allowed) {
+      setModerationWarning(clientCheck.reason || 'Please keep messages professional.')
+      setErrorMsg(clientCheck.reason || 'Please keep messages professional.')
       return
     }
 
@@ -30,188 +60,241 @@ export default function ContactSection() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
+        body: JSON.stringify(form),
       })
+      const data = await res.json().catch(() => ({}))
+
       if (res.ok) {
         setStatus('sent')
-        setTimeout(() => { setStatus('idle'); setForm({ name: '', email: '', message: '' }) }, 4000)
+        setForm({
+          name: '',
+          email: '',
+          organization: '',
+          category: INQUIRY_CATEGORIES[0],
+          message: '',
+        })
+        setModerationWarning('')
       } else {
         setStatus('error')
-        setTimeout(() => setStatus('idle'), 3000)
+        setErrorMsg(data?.error || 'Failed to send message.')
+        setTimeout(() => setStatus('idle'), 3500)
       }
-    } catch (err) {
+    } catch {
       setStatus('error')
-      setTimeout(() => setStatus('idle'), 3000)
+      setErrorMsg('Network error. Please try again.')
+      setTimeout(() => setStatus('idle'), 3500)
     }
   }
 
   const socials = [
-    { icon: Github,    label: 'GitHub',    handle: '@core-ctrl',                href: siteData.contact.github },
-    { icon: Linkedin,  label: 'LinkedIn',  handle: 'parupalli-saiharshitha',    href: siteData.contact.linkedin },
-    { icon: Instagram, label: 'Instagram', handle: '@its.harshi05',             href: siteData.contact.instagram_personal },
-    { icon: Instagram, label: 'Edits',     handle: '@editsz537',                href: siteData.contact.instagram_edit },
-  ]
+    profile.contact.discord && {
+      icon: MessageSquare,
+      label: 'Discord',
+      handle: 'Discord',
+      href: profile.contact.discord,
+    },
+    profile.contact.instagram_personal && {
+      icon: Instagram,
+      label: 'Instagram',
+      handle: '@its.harshi05',
+      href: profile.contact.instagram_personal,
+    },
+    profile.contact.instagram_edit && {
+      icon: Instagram,
+      label: 'Instagram Edits',
+      handle: '@editsz537',
+      href: profile.contact.instagram_edit,
+    },
+    profile.contact.github && {
+      icon: Github,
+      label: 'GitHub',
+      handle: profile.contact.github.replace(/^https?:\/\/(www\.)?github\.com\//, '@'),
+      href: profile.contact.github,
+    },
+    profile.organization?.url && {
+      icon: Globe,
+      label: 'THE ORBIT',
+      handle: 'theorbit.in',
+      href: profile.organization.url,
+    },
+    profile.contact.linkedin && {
+      icon: Linkedin,
+      label: 'LinkedIn',
+      handle: 'LinkedIn',
+      href: profile.contact.linkedin,
+    },
+  ].filter(Boolean) as { icon: typeof Github; label: string; handle: string; href: string }[]
 
-  const inputCls = "w-full bg-transparent border border-[var(--gold)]/15 px-4 py-3.5 text-xs font-mono text-[var(--cream)] placeholder-[var(--cream-muted)]/40 focus:outline-none focus:border-[var(--gold)]/60 transition-all duration-200 tracking-wider uppercase"
+  const inputCls =
+    'w-full bg-[var(--black)] border border-[var(--gold)]/15 px-4 py-3 text-xs font-mono text-[var(--cream)] placeholder-[var(--cream-muted)]/40 focus:outline-none focus:border-[var(--gold)]/60 transition-colors'
 
   return (
-    <section id="contact" className="relative bg-[var(--bg-surface)] border-t border-[var(--gold)]/10 overflow-hidden">
-
-      {/* ── Giant background CTA text ── */}
-      <div className="w-full overflow-hidden border-b border-[var(--gold)]/10 py-10 select-none">
-        <div className="marquee-container">
-          <div className="marquee-content gap-0">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <span
-                key={i}
-                style={{ fontFamily: 'var(--font-hero)', fontSize: 'clamp(48px, 9vw, 130px)', lineHeight: 1, whiteSpace: 'nowrap', color: 'transparent', WebkitTextStroke: '1px rgba(201,166,107,0.18)' }}
-              >
-                LET'S BUILD SOMETHING ICONIC ✦&nbsp;
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-screen-xl mx-auto px-6 md:px-12 py-24">
-
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="mb-20"
-        >
-          <div className="flex items-center gap-3 mb-4">
+    <section
+      id="contact"
+      className="relative bg-[var(--bg-surface)] border-t border-[var(--gold)]/10 overflow-hidden"
+    >
+      <div className="max-w-screen-xl mx-auto px-6 md:px-10 py-24 md:py-28">
+        <div className="mb-14">
+          <div className="flex items-center gap-3 mb-3">
             <div className="w-6 h-px bg-[var(--gold)]" />
-            <span className="text-[10px] font-mono tracking-[0.4em] text-[var(--gold)] uppercase">Transmit</span>
+            <span className="text-[10px] font-mono tracking-[0.35em] text-[var(--gold)] uppercase">
+              Contact
+            </span>
           </div>
-          <div style={{ fontFamily: 'var(--font-hero)', fontSize: 'clamp(56px, 10vw, 140px)', lineHeight: 0.9 }}>
-            <div className="text-[var(--cream)] overflow-hidden">
-              <motion.div initial={{ y: '100%' }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}>
-                INITIATE
-              </motion.div>
-            </div>
-            <div className="overflow-hidden">
-              <motion.div initial={{ y: '100%' }} whileInView={{ y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}>
-                <span className="font-serif italic lowercase tracking-normal text-[var(--gold)]" style={{ WebkitTextStroke: '0px' }}>Transmission</span>
-              </motion.div>
-            </div>
-          </div>
-        </motion.div>
+          <h2
+            style={{
+              fontFamily: 'var(--font-hero)',
+              fontSize: 'clamp(48px, 8.5vw, 118px)',
+              lineHeight: 0.9,
+            }}
+            className="text-[var(--cream)]"
+          >
+            GET IN TOUCH
+          </h2>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-
-          {/* Left — Details */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14">
           <div className="lg:col-span-4 space-y-8">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
-            >
-              <p className="text-[var(--cream-muted)] text-sm leading-relaxed mb-10 border-l border-[var(--gold)]/30 pl-4">
-                Open to full-stack collaborations, cybersecurity projects, and cinematic video commissions.
-              </p>
+            <p className="text-sm text-[var(--cream-muted)] leading-relaxed">
+              Reach out on Discord, Instagram, or send a message here.
+            </p>
 
-              {/* Email & Phone */}
-              <div className="space-y-4 mb-10">
-                <a href={`mailto:${siteData.contact.email}`}
-                  className="group flex items-center justify-between border border-[var(--gold)]/15 px-5 py-4 hover:border-[var(--gold)]/50 transition-all duration-200">
-                  <div>
-                    <p className="text-[8px] font-mono text-[var(--gold)]/60 tracking-widest uppercase mb-1">Email</p>
-                    <p className="text-xs font-mono text-[var(--cream)] break-all">{siteData.contact.email}</p>
+            <div className="space-y-1">
+              {socials.map(({ icon: Icon, label, handle, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between py-2.5 border-b border-[var(--gold)]/10 hover:border-[var(--gold)]/35 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon
+                      size={13}
+                      className="text-[var(--cream-muted)] group-hover:text-[var(--gold)] transition-colors"
+                    />
+                    <span className="text-xs font-mono text-[var(--cream-dim)] group-hover:text-[var(--cream)] transition-colors">
+                      {handle}
+                    </span>
                   </div>
-                  <Mail size={14} className="text-[var(--cream-muted)] group-hover:text-[var(--gold)] transition-colors shrink-0 ml-3" />
+                  <ArrowUpRight
+                    size={11}
+                    className="text-[var(--cream-muted)] opacity-0 group-hover:opacity-100 transition-opacity"
+                  />
                 </a>
-
-
-              </div>
-
-              {/* Socials */}
-              <div className="space-y-3">
-                <p className="text-[8px] font-mono tracking-widest text-[var(--gold)]/50 uppercase mb-4">Platforms</p>
-                {socials.map(({ icon: Icon, label, handle, href }) => (
-                  <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-                    className="group flex items-center justify-between py-2 border-b border-[var(--gold)]/10 hover:border-[var(--gold)]/30 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <Icon size={12} className="text-[var(--cream-muted)] group-hover:text-[var(--gold)] transition-colors" />
-                      <span className="text-xs font-mono text-[var(--cream-dim)] group-hover:text-[var(--cream)] transition-colors">{handle}</span>
-                    </div>
-                    <ArrowUpRight size={10} className="text-[var(--cream-muted)] opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </a>
-                ))}
-              </div>
-            </motion.div>
+              ))}
+            </div>
           </div>
 
-          {/* Right — Form */}
           <div className="lg:col-span-8">
             <motion.form
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.1 }}
+              transition={{ duration: 0.6 }}
               onSubmit={handleSubmit}
-              className="border border-[var(--gold)]/15 p-8 md:p-10 space-y-5 relative"
+              className="border border-[var(--gold)]/15 bg-[var(--black)]/60 p-7 md:p-9 space-y-5"
             >
-              <div className="absolute top-3 left-4 text-[8px] font-mono text-[var(--gold)]/30 tracking-widest">[ PROMPT_INPUT ]</div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-[8px] font-mono tracking-widest text-[var(--gold)]/60 uppercase mb-2">Sender Name</label>
+                  <label className="block text-[9px] font-mono tracking-widest text-[var(--gold)]/70 uppercase mb-2">
+                    Name
+                  </label>
                   <input
                     required
                     type="text"
                     value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => handleFieldChange('name', e.target.value)}
                     placeholder="Your name"
                     className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="block text-[8px] font-mono tracking-widest text-[var(--gold)]/60 uppercase mb-2">Email Address</label>
+                  <label className="block text-[9px] font-mono tracking-widest text-[var(--gold)]/70 uppercase mb-2">
+                    Email
+                  </label>
                   <input
                     required
                     type="email"
                     value={form.email}
-                    onChange={e => {
-                      setForm({ ...form, email: e.target.value })
-                      if (emailError) setEmailError('')
-                    }}
+                    onChange={(e) => handleFieldChange('email', e.target.value)}
                     placeholder="you@domain.com"
                     className={inputCls}
                   />
-                  {emailError && <p className="text-[10px] text-red-500 font-mono mt-2 uppercase">{emailError}</p>}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-[9px] font-mono tracking-widest text-[var(--gold)]/70 uppercase mb-2">
+                    Organization
+                  </label>
+                  <input
+                    type="text"
+                    value={form.organization}
+                    onChange={(e) => handleFieldChange('organization', e.target.value)}
+                    placeholder="Optional"
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[9px] font-mono tracking-widest text-[var(--gold)]/70 uppercase mb-2">
+                    Topic
+                  </label>
+                  <select
+                    value={form.category}
+                    onChange={(e) => handleFieldChange('category', e.target.value)}
+                    className={inputCls}
+                  >
+                    {INQUIRY_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat} className="bg-[#0e0d0b] text-[#ede8de]">
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[8px] font-mono tracking-widest text-[var(--gold)]/60 uppercase mb-2">Message</label>
+                <label className="block text-[9px] font-mono tracking-widest text-[var(--gold)]/70 uppercase mb-2">
+                  Message
+                </label>
                 <textarea
                   required
-                  rows={6}
+                  rows={5}
                   value={form.message}
-                  onChange={e => setForm({ ...form, message: e.target.value })}
-                  placeholder="Describe the project or collaboration..."
+                  onChange={(e) => handleFieldChange('message', e.target.value)}
+                  placeholder="What are we talking about?"
                   className={`${inputCls} resize-none`}
                 />
               </div>
 
-              <motion.button
+              {(moderationWarning || errorMsg) && (
+                <div className="p-3 border border-red-500/35 bg-red-500/10 text-red-300 text-xs font-mono">
+                  {moderationWarning || errorMsg}
+                </div>
+              )}
+
+              {status === 'sent' && (
+                <div className="p-3 border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 text-xs font-mono">
+                  Message sent.
+                </div>
+              )}
+
+              <button
                 type="submit"
-                disabled={status === 'sending'}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-                className="w-full py-4 bg-[var(--gold)] text-[var(--black)] text-xs font-mono font-bold tracking-[0.25em] uppercase flex items-center justify-center gap-3 hover:bg-[var(--gold-light)] transition-colors duration-200 disabled:opacity-50"
+                disabled={status === 'sending' || Boolean(moderationWarning)}
+                className="w-full py-4 bg-[var(--gold)] text-[var(--black)] text-xs font-mono font-bold tracking-[0.25em] uppercase flex items-center justify-center gap-3 hover:bg-[var(--gold-light)] transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                <Send size={12} />
-                {status === 'sending' ? 'TRANSMITTING...' : status === 'sent' ? 'TRANSMISSION COMPLETE ✓' : status === 'error' ? 'FAILED. RETRY?' : 'SEND TRANSMISSION'}
-              </motion.button>
+                <Send size={13} />
+                {status === 'sending'
+                  ? 'SENDING...'
+                  : status === 'sent'
+                    ? 'SENT ✓'
+                    : 'SEND MESSAGE'}
+              </button>
             </motion.form>
           </div>
-
         </div>
       </div>
     </section>

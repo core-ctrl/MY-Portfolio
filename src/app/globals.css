@@ -302,3 +302,20 @@ body {
 }
 .film-strip::before { left: 0; }
 .film-strip::after  { right: 0; }
+
+/* ─────────────────────────────────────────────
+   PROTECTED MEDIA / ANTI-PRINT
+───────────────────────────────────────────── */
+.protected-photo-root {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media print {
+  .protected-photo-root,
+  .protected-photo-root * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}

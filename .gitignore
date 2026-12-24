@@ -3,8 +3,13 @@ node_modules/
 .env
 .env.local
 .env*.local
+.portfolio-data.json
 out/
 build/
 dist/
 *.log
 .DS_Store
+__pycache__/
+*.pyc
+*.bak
+tsconfig.tsbuildinfo

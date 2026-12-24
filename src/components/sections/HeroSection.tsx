@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'framer-motion'
 import { ArrowDown } from 'lucide-react'
+import { usePortfolio } from '@/components/providers/PortfolioProvider'
 
-const ROLES = ['POWERLIFTER', 'DEVELOPER', 'CREATOR', 'SAI HARSHITHA']
+const DEFAULT_ROLES = ['POWERLIFTER', 'DEVELOPER', 'CREATOR', 'SAI HARSHITHA']
 const ROLE_DURATION = 600
 
-// Replaced useViewportFontSize with pure CSS clamp
-
 function BackgroundParticles() {
-  const [elements, setElements] = useState<{ id: number; x: number; y: number; size: number; duration: number; type: number }[]>([])
-  
+  const [elements, setElements] = useState<
+    { id: number; x: number; y: number; size: number; duration: number; type: number }[]
+  >([])
+
   useEffect(() => {
     const arr = Array.from({ length: 25 }).map((_, i) => ({
       id: i,
@@ -19,7 +20,7 @@ function BackgroundParticles() {
       y: Math.random() * 100,
       size: Math.random() * 20 + 5,
       duration: Math.random() * 20 + 20,
-      type: Math.floor(Math.random() * 3)
+      type: Math.floor(Math.random() * 3),
     }))
     setElements(arr)
   }, [])
@@ -52,15 +53,22 @@ function BackgroundParticles() {
 }
 
 export default function HeroSection() {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const { profile } = usePortfolio()
+  const ROLES = profile.name
+    ? ['POWERLIFTER', 'BUILDER', 'CREATOR', profile.name.toUpperCase()]
+    : DEFAULT_ROLES
 
+  const containerRef = useRef<HTMLDivElement>(null)
   const [boxRoleIdx, setBoxRoleIdx] = useState(0)
   const [mainRoleIdx, setMainRoleIdx] = useState(0)
   const [phase, setPhase] = useState(0) // 0 = animating, 1 = completed
   const [ready, setReady] = useState(false)
 
   // Scroll parallax
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ['start start', 'end start'] })
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end start'],
+  })
   const yHero = useTransform(scrollYProgress, [0, 1], ['0%', '40%'])
   const opacityHero = useTransform(scrollYProgress, [0, 0.8], [1, 0])
   const scaleHero = useTransform(scrollYProgress, [0, 1], [1, 0.95])
@@ -71,13 +79,12 @@ export default function HeroSection() {
   const sx = useSpring(mx, { stiffness: 40, damping: 18 })
   const sy = useSpring(my, { stiffness: 40, damping: 18 })
 
-  // Dynamic font sizing via CSS clamp in the render block instead of JS
-
   useEffect(() => {
+    let cycle: ReturnType<typeof setInterval> | undefined
     const delay = setTimeout(() => {
       setReady(true)
       let idx = 0
-      const cycle = setInterval(() => {
+      cycle = setInterval(() => {
         idx++
         setBoxRoleIdx(idx % ROLES.length)
         if (idx < ROLES.length) {
@@ -87,8 +94,11 @@ export default function HeroSection() {
         }
       }, ROLE_DURATION)
     }, 200)
-    return () => clearTimeout(delay)
-  }, [])
+    return () => {
+      clearTimeout(delay)
+      if (cycle) clearInterval(cycle)
+    }
+  }, [ROLES.length])
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -100,6 +110,8 @@ export default function HeroSection() {
     window.addEventListener('mousemove', onMove, { passive: true })
     return () => window.removeEventListener('mousemove', onMove)
   }, [mx, my])
+
+  const displayName = (profile.name || 'SAI HARSHITHA').toUpperCase()
 
   return (
     <section
@@ -113,17 +125,18 @@ export default function HeroSection() {
         style={{ y: yHero, opacity: opacityHero, scale: scaleHero }}
         className="absolute inset-0 flex flex-col justify-between"
       >
-        <motion.div
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{ x: sx, y: sy }}
-        >
+        <motion.div className="pointer-events-none absolute inset-0 z-0" style={{ x: sx, y: sy }}>
           <div
             className="absolute top-1/3 left-1/4 w-[700px] h-[700px] rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(201,166,107,0.06) 0%, transparent 65%)' }}
+            style={{
+              background: 'radial-gradient(circle, rgba(201,166,107,0.06) 0%, transparent 65%)',
+            }}
           />
           <div
             className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(201,166,107,0.04) 0%, transparent 70%)' }}
+            style={{
+              background: 'radial-gradient(circle, rgba(201,166,107,0.04) 0%, transparent 70%)',
+            }}
           />
         </motion.div>
 
@@ -145,16 +158,19 @@ export default function HeroSection() {
                 </span>
               </div>
             </div>
-            <span className="text-[9px] font-mono tracking-[0.3em] text-[var(--cream-muted)] uppercase">KL University · AP, India</span>
+            <span className="text-[9px] font-mono tracking-[0.3em] text-[var(--cream-muted)] uppercase">
+              {profile.university} · {profile.location}
+            </span>
           </div>
           <div className="text-right">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-[var(--cream-muted)] uppercase">Est. 2024</span>
+            <span className="text-[9px] font-mono tracking-[0.3em] text-[var(--cream-muted)] uppercase">
+              Est. {profile.estYear || '2024'}
+            </span>
           </div>
         </motion.div>
 
         {/* ── MAIN TYPOGRAPHY STAGE ── */}
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 md:px-8 overflow-hidden pointer-events-none">
-          
           {ready && (
             <div className="absolute w-full px-4 md:px-8 flex justify-center pointer-events-auto overflow-hidden">
               <motion.div
@@ -168,13 +184,15 @@ export default function HeroSection() {
                   letterSpacing: '-0.02em',
                   whiteSpace: 'nowrap',
                   width: '100%',
-                  textAlign: 'center'
+                  textAlign: 'center',
                 }}
                 className="group cursor-default"
               >
-                {mainRoleIdx < 3 ? (
+                {mainRoleIdx < ROLES.length - 1 ? (
                   <div className="flex flex-col items-center justify-center">
-                    <span className="text-[var(--gold)] opacity-80 text-xl md:text-4xl font-serif italic mb-[-2vw] tracking-wider z-10 transition-opacity duration-500">I am</span>
+                    <span className="text-[var(--gold)] opacity-80 text-xl md:text-4xl font-serif italic mb-[-2vw] tracking-wider z-10 transition-opacity duration-500">
+                      I am
+                    </span>
                     <div
                       style={{
                         color: 'transparent',
@@ -187,25 +205,28 @@ export default function HeroSection() {
                 ) : (
                   <div className="flex flex-col items-center justify-center">
                     <div className="relative inline-block w-full mt-4 md:mt-12">
-                      {/* Back layer */}
-                      <div 
+                      {/* Back outlined layer */}
+                      <div
                         className="absolute inset-0 flex justify-center items-center pointer-events-none group-hover:blur-sm transition-all duration-700"
-                        style={{ color: 'transparent', WebkitTextStroke: 'max(1.5px, 0.2vw) rgba(201,166,107,0.4)' }}
+                        style={{
+                          color: 'transparent',
+                          WebkitTextStroke: 'max(1.5px, 0.2vw) rgba(201,166,107,0.4)',
+                        }}
                       >
-                        SAI HARSHITHA
+                        {displayName}
                       </div>
-                      {/* Front interactive layer */}
-                      <div 
+                      {/* Front interactive letter-lift layer */}
+                      <div
                         className="relative z-10 flex justify-center items-center overflow-hidden"
                         style={{ color: 'var(--cream)', transition: 'color 0.5s ease' }}
                       >
-                        {Array.from("SAI HARSHITHA").map((char, i) => (
+                        {Array.from(displayName).map((char, i) => (
                           <motion.span
                             key={i}
-                            whileHover={{ 
-                              y: -10, 
+                            whileHover={{
+                              y: -10,
                               color: 'var(--gold)',
-                              transition: { duration: 0.1 }
+                              transition: { duration: 0.1 },
                             }}
                             className="inline-block transition-colors duration-500"
                             style={char === ' ' ? { width: '0.2em' } : {}}
@@ -220,8 +241,6 @@ export default function HeroSection() {
               </motion.div>
             </div>
           )}
-
-
         </div>
 
         {/* ── BOTTOM BAR ── */}
@@ -231,21 +250,23 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="relative z-20 px-6 md:px-8 py-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 pointer-events-auto"
         >
-          <p className="text-sm text-[var(--cream-dim)] max-w-xs leading-relaxed">
-            Building cinematic digital experiences at the intersection of{' '}
-            <span className="font-serif italic text-lg lowercase tracking-normal text-[var(--gold)]">code</span>,{' '}
-            <span className="font-serif italic text-lg lowercase tracking-normal text-[var(--gold)]">security</span> &{' '}
-            <span className="font-serif italic text-lg lowercase tracking-normal text-[var(--gold)]">discipline</span>.
+          <p className="text-[11px] font-mono tracking-[0.28em] text-[var(--gold)] uppercase">
+            {profile.headline}
           </p>
 
           <div className="flex items-center gap-6">
             <button
-              onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() =>
+                document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+              }
               className="group flex items-center gap-3 text-[10px] font-mono tracking-[0.25em] uppercase text-[var(--cream-muted)] hover:text-[var(--gold)] transition-colors"
             >
               <span className="w-10 h-px bg-current group-hover:w-16 transition-all duration-300" />
               Scroll
-              <motion.span animate={{ y: [0, 4, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
+              <motion.span
+                animate={{ y: [0, 4, 0] }}
+                transition={{ duration: 1.6, repeat: Infinity }}
+              >
                 <ArrowDown size={11} />
               </motion.span>
             </button>
@@ -254,7 +275,7 @@ export default function HeroSection() {
               href="#contact"
               className="px-6 py-3 bg-[var(--gold)] text-[var(--black)] text-[10px] font-mono font-bold tracking-[0.2em] uppercase hover:bg-[var(--gold-light)] transition-transform hover:scale-105 active:scale-95 block"
             >
-              Hire Me
+              Contact
             </a>
           </div>
         </motion.div>

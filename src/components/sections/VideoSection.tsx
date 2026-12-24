@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { siteData, type VideoWork } from '@/lib/data'
+import { usePortfolio } from '@/components/providers/PortfolioProvider'
+import type { VideoWork } from '@/lib/types'
 import { Play, X, Film } from 'lucide-react'
 
 function VideoCard({ video, onPlay }: { video: VideoWork; onPlay: (v: VideoWork) => void }) {
@@ -115,12 +116,15 @@ function VideoLightbox({ video, onClose }: { video: VideoWork; onClose: () => vo
 }
 
 export default function VideoSection({ limit }: { limit?: number }) {
+  const { profile } = usePortfolio()
+  const videos = profile.videos || []
+  const videoCategories = profile.videoCategories?.length ? profile.videoCategories : ['All']
   const [catFilter, setCatFilter] = useState('All')
   const [playing, setPlaying] = useState<VideoWork | null>(null)
 
   const filtered = catFilter === 'All'
-    ? siteData.videos
-    : siteData.videos.filter(v => v.category === catFilter)
+    ? videos
+    : videos.filter(v => v.category === catFilter)
 
   const displayedVideos = limit ? filtered.slice(0, limit) : filtered
 
@@ -155,14 +159,14 @@ export default function VideoSection({ limit }: { limit?: number }) {
           >
             <Film size={12} className="text-[var(--gold)]" />
             <span className="text-[10px] font-mono text-[var(--cream-muted)] tracking-widest uppercase">
-              {siteData.videos.length} Reels
+              {videos.length} Reels
             </span>
           </motion.div>
         </div>
 
         {/* Category filters */}
         <div className="flex flex-wrap gap-2 mb-12">
-          {siteData.videoCategories.map(cat => (
+          {videoCategories.map(cat => (
             <button
               key={cat}
               onClick={() => setCatFilter(cat)}
@@ -174,7 +178,7 @@ export default function VideoSection({ limit }: { limit?: number }) {
             >
               {cat}
               <span className="ml-2 opacity-60">
-                ({cat === 'All' ? siteData.videos.length : siteData.videos.filter(v => v.category === cat).length})
+                ({cat === 'All' ? videos.length : videos.filter(v => v.category === cat).length})
               </span>
             </button>
           ))}
