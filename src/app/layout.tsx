@@ -21,8 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
     ? `${profile.fullName} — ${profile.headline}`
     : 'Portfolio Template — MongoDB-Backed'
   const description = configured
-    ? `Founder of THE ORBIT (theorbit.in). ${profile.bio}`
-    : profile.bio
+    ? profile.bio
+    : 'Portfolio template backed by MongoDB.'
 
   return {
     metadataBase: new URL(baseUrl),
@@ -121,6 +121,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             jobTitle: profile.headline,
             description: profile.bio,
             sameAs,
+            knowsAbout: profile.allSkills?.slice(0, 18),
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': baseUrl,
+            },
             affiliation: {
               '@type': 'CollegeOrUniversity',
               name: profile.university,

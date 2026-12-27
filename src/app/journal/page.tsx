@@ -4,9 +4,25 @@ import Journal from '@/components/sections/Journal'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
-export const metadata = {
-    title: 'Journal | Sai Harshitha',
-    description: 'Stories, thoughts, technical walkthroughs, and experiments by Sai Harshitha.',
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+    title: 'Journal',
+    description: 'Stories, thoughts, technical walkthroughs, and experiments by Parupalli Sai Harshitha.',
+    alternates: {
+        canonical: '/journal',
+    },
+    openGraph: {
+        title: 'Journal | Sai Harshitha',
+        description: 'Stories, thoughts, technical walkthroughs, and experiments by Parupalli Sai Harshitha.',
+        url: '/journal',
+        type: 'website',
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Journal | Sai Harshitha',
+        description: 'Stories, thoughts, technical walkthroughs, and experiments by Parupalli Sai Harshitha.',
+    },
 }
 
 export default function JournalPage() {

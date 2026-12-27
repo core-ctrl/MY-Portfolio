@@ -4,9 +4,25 @@ import VideoSection from '@/components/sections/VideoSection'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 
-export const metadata = {
-  title: 'Cinematic Gallery | Sai Harshitha',
-  description: 'A collection of cinematic video edits, motion graphics, and event reels by Sai Harshitha.',
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Cinematic Gallery',
+  description: 'A collection of cinematic video edits, motion graphics, and event reels by Parupalli Sai Harshitha.',
+  alternates: {
+    canonical: '/video',
+  },
+  openGraph: {
+    title: 'Cinematic Gallery | Sai Harshitha',
+    description: 'A collection of cinematic video edits, motion graphics, and event reels by Parupalli Sai Harshitha.',
+    url: '/video',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Cinematic Gallery | Sai Harshitha',
+    description: 'A collection of cinematic video edits, motion graphics, and event reels by Parupalli Sai Harshitha.',
+  },
 }
 
 export default function VideoPage() {
